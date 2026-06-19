@@ -1,0 +1,11 @@
+# Heavy intermediate artifacts (originals extracted from the source PDF, ~250MB)
+_pdf_analysis/pages/
+_pdf_analysis/*.json
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.log
+
+# Local server / tooling
+.cache/
