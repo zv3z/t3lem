@@ -1,8 +1,8 @@
 # 🛡️ منصة +Security التعليمية
 
-منصة تعليمية تفاعلية احترافية لشهادة **CompTIA Security+ (SY0-701)**، مبنية بالكامل على سلسلة ملاحظات المنهج المصوّرة (170 لوحة) وأُعيد تنظيمها وإثراؤها بأسلوب سايبر حديث وتفاعلي.
+منصة تعليمية تفاعلية احترافية لشهادة **CompTIA Security+ (SY0-701)**، مبنية بالكامل على سلسلة ملاحظات المنهج وأُعيد تنظيمها وإثراؤها بأسلوب سايبر حديث وتفاعلي.
 
-> The original handwritten study notes (by **@fab.197**) were rebuilt into a polished, interactive cyber-themed learning platform — Arabic-first, fully RTL.
+ interactive cyber-themed learning platform — Arabic-first, fully RTL.
 
 ---
 
