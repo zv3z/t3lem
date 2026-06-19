@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "secplus",
+      "runtimeExecutable": "C:\\Users\\Baderr\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "runtimeArgs": ["-m", "http.server", "5577"],
+      "port": 5577
+    }
+  ]
+}
