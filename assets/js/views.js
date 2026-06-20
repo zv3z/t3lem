@@ -184,31 +184,74 @@
     after(){ Cards.mount($('#fc'), shuffle(terms)); }};
   };
 
-  /* ---------------- GALLERY ---------------- */
+  /* ---------------- GALLERY — خرائط المفاهيم ---------------- */
   Views.gallery=function(){
-    const notes=D.notes();
-    const filters=[['all','الكل'],['d1','المفاهيم العامة'],['d2','التهديدات'],['d3','الهندسة'],['d4','العمليات'],['d5','الإدارة'],['tool','الأدوات'],['cover','الأغلفة']];
-    const fig=n=>`<figure data-type="${n.type}" data-domain="${n.domain}" data-p="${n.p}">
-      <span class="badge ${n.type}">${n.type==='cover'?'غلاف':n.type==='tool'?'أداة':'لوحة '+n.p}</span>
-      <img loading="lazy" src="${n.th}" alt="${esc(n.title)}">
-      <div class="ov"><div class="t">${esc(n.title)}</div></div></figure>`;
+    const maps=window.MAPS_DATA||[];
+    const domainLabel={'d1':'المفاهيم العامة','d2':'التهديدات','d3':'هندسة الأمن','d4':'العمليات','d5':'الإدارة','general':'عام'};
+    const domainClass={'d1':'dm-d1','d2':'dm-d2','d3':'dm-d3','d4':'dm-d4','d5':'dm-d5','general':'dm-general'};
+    const filters=[['all','الكل'],['d1','المفاهيم العامة'],['d2','التهديدات'],['d3','هندسة الأمن'],['d4','العمليات'],['d5','الإدارة']];
+
+    function renderCard(m){
+      const preview=m.sections.slice(0,2);
+      const secs=preview.map(s=>`<div class="cm-sec c-${s.color||'blue'}">
+        ${s.title?`<div class="cm-sec-title">${esc(s.title)}</div>`:''}
+        <ul>${(s.items||[]).slice(0,3).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+      </div>`).join('');
+      return `<div class="cm-card reveal" data-domain="${m.domain}" data-p="${m.p}">
+        <div class="cm-card-inner">
+          <span class="cm-card-icon">${m.icon||'📋'}</span>
+          <span class="cm-domain-badge ${domainClass[m.domain]||'dm-general'}">${domainLabel[m.domain]||'عام'}</span>
+          <div class="cm-card-title">${esc(m.title)}</div>
+          ${m.en?`<div class="cm-card-en">${esc(m.en)}</div>`:''}
+          <div class="cm-card-sections">${secs}</div>
+          ${m.note?`<div class="cm-card-note">⭐ ${esc(m.note)}</div>`:''}
+        </div>
+      </div>`;
+    }
+
     return {html:`<section class="block"><div class="container">
-      ${secHead('المكتبة البصرية','الملاحظات الأصلية كاملة','جميع الـ170 لوحة من المنهج — اضغط أي لوحة لعرضها بالحجم الكامل. تنقّل بالأسهم.')}
-      <div class="filters">${filters.map(f=>`<button class="filt ${f[0]==='all'?'active':''}" data-f="${f[0]}">${esc(f[1])}</button>`).join('')}</div>
-      <div class="gal" id="gal">${notes.map(fig).join('')}</div>
+      ${secHead('خرائط المفاهيم','170 خريطة مفاهيم تفاعلية','المحتوى الكامل للمنهج على شكل خرائط مفاهيم منظّمة — اضغط أي خريطة للعرض التفصيلي.')}
+      <div class="cm-filters">${filters.map(f=>`<button class="cm-filter-btn ${f[0]==='all'?'active':''}" data-f="${f[0]}">${esc(f[1])}</button>`).join('')}</div>
+      <div class="cm-count" id="cm-count">${maps.length} خريطة</div>
+      <div class="cm-grid" id="cm-grid">${maps.map(renderCard).join('')}</div>
     </div></section>`,
     after(){
-      const gal=$('#gal');
-      function visible(){ return $$('#gal figure').filter(f=>f.style.display!=='none'); }
-      $$('#gal figure').forEach(f=> f.onclick=()=>{
-        const vis=visible(); const list=vis.map(v=>{const p=+v.dataset.p;const n=Comp.noteByPage[p];return{full:n.full,cap:n.title}});
-        LB.open(list, vis.indexOf(f));
-      });
-      $$('.filt[data-f]').forEach(b=> b.onclick=()=>{
-        $$('.filt[data-f]').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+      $$('.cm-filter-btn').forEach(b=>b.onclick=()=>{
+        $$('.cm-filter-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active');
         const f=b.dataset.f;
-        $$('#gal figure').forEach(fig=>{ const show = f==='all' || fig.dataset.type===f || fig.dataset.domain===f;
-          fig.style.display=show?'':'none'; });
+        let visible=0;
+        $$('#cm-grid .cm-card').forEach(c=>{
+          const show=f==='all'||c.dataset.domain===f;
+          c.style.display=show?'':'none';
+          if(show) visible++;
+        });
+        const cnt=$('#cm-count'); if(cnt) cnt.textContent=visible+' خريطة';
+      });
+      $$('#cm-grid .cm-card').forEach(c=>c.onclick=()=>{
+        const p=+c.dataset.p;
+        const m=(window.MAPS_DATA||[]).find(x=>x.p===p);
+        if(!m) return;
+        const secs=m.sections.map(s=>`<div class="cm-modal-sec c-${s.color||'blue'}">
+          ${s.title?`<div class="cm-modal-sec-title">${esc(s.title)}</div>`:''}
+          <ul>${(s.items||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+        </div>`).join('');
+        const domCls=domainClass[m.domain]||'dm-general';
+        const modal=document.createElement('div');
+        modal.className='cm-modal';
+        modal.innerHTML=`<div class="cm-modal-inner">
+          <div class="cm-modal-paper">
+            <button class="cm-modal-close" id="cm-close">✕</button>
+            <span class="cm-modal-icon">${m.icon||'📋'}</span>
+            <span class="cm-domain-badge ${domCls}" style="margin-bottom:8px;display:inline-block">${domainLabel[m.domain]||'عام'}</span>
+            <div class="cm-modal-title">${esc(m.title)}</div>
+            ${m.en?`<div class="cm-modal-en">${esc(m.en)}</div>`:''}
+            <div class="cm-modal-sections">${secs}</div>
+            ${m.note?`<div class="cm-modal-note">⭐ ${esc(m.note)}</div>`:''}
+          </div>
+        </div>`;
+        document.body.appendChild(modal);
+        modal.onclick=e=>{if(e.target===modal||e.target.id==='cm-close') modal.remove();};
+        document.addEventListener('keydown',function h(e){if(e.key==='Escape'){modal.remove();document.removeEventListener('keydown',h);}});
       });
     }};
   };
@@ -238,7 +281,6 @@
         <div class="kpi"><div class="ring2" style="--p:${Store.avgQuiz()}"><b>${Store.avgQuiz()}%</b></div><div><div class="kt">متوسط الاختبارات</div><div class="kn">${Store.avgQuiz()}%</div></div></div>
         <div class="kpi"><div class="ring2" style="--p:${Store.exam()?Store.exam().pct:0}"><b>${Store.exam()?Store.exam().pct+'%':'—'}</b></div><div><div class="kt">آخر اختبار شامل</div><div class="kn">${Store.exam()?Store.exam().pct+'%':'لم يبدأ'}</div></div></div>
       </div>
-      <div class="callout info"><div class="ci">${icon('info',20)}</div><div><b>المصدر</b><div class="ctext">المحتوى الأصلي من سلسلة ملاحظات +Security بإعداد ${esc(M.source)}. أُعيد بناؤه وتنظيمه تفاعلياً مع الحفاظ على اللوحات الأصلية في المكتبة البصرية.</div></div></div>
       <h3>إدارة البيانات</h3>
       <p>يُحفظ تقدّمك محلياً في متصفحك فقط (localStorage).</p>
       <button class="btn" id="reset">${icon('refresh',18)} إعادة تعيين التقدّم</button>
